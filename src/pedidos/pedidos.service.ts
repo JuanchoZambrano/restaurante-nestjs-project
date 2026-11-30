@@ -2,22 +2,32 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { CreatePedidoDto } from './dto/create-pedido.dto.js';
 import { UpdatePedidoDto } from './dto/update-pedido.dto.js';
+import { ClientesService } from '../clientes/clientes.service.js';
+import { EmpleadosService } from '../empleados/empleados.service.js';
 
 @Injectable()
 export class PedidosService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly clientesService: ClientesService,
+    private readonly empleadosService: EmpleadosService,
+  ) {}
 
   async create(dto: CreatePedidoDto) {
     const [cliente, empleado] = await Promise.all([
-      this.prisma.cliente.findUnique({ where: { id: dto.clienteId } }),
-      this.prisma.empleado.findUnique({ where: { id: dto.empleadoId } }),
+      this.clientesService.findOne(dto.clienteId),
+      this.empleadosService.findOne(dto.empleadoId),
     ]);
 
     if (!cliente) {
-      throw new NotFoundException(`Cliente con id ${dto.clienteId} no encontrado`);
+      throw new NotFoundException(
+        `Cliente con id ${dto.clienteId} no encontrado`,
+      );
     }
     if (!empleado) {
-      throw new NotFoundException(`Empleado con id ${dto.empleadoId} no encontrado`);
+      throw new NotFoundException(
+        `Empleado con id ${dto.empleadoId} no encontrado`,
+      );
     }
 
     return this.prisma.pedido.create({
@@ -28,8 +38,17 @@ export class PedidosService {
         ...(dto.total !== undefined && { total: dto.total }),
       },
       include: {
-        cliente: true,
-        empleado: true,
+        cliente: {
+          select: {
+            nombre: true,
+          },
+        },
+        empleado: {
+          select: {
+            nombre: true,
+            cargo: true,
+          }
+        },
         detalles: {
           include: {
             plato: true,
@@ -83,7 +102,9 @@ export class PedidosService {
         where: { id: dto.clienteId },
       });
       if (!cliente) {
-        throw new NotFoundException(`Cliente con id ${dto.clienteId} no encontrado`);
+        throw new NotFoundException(
+          `Cliente con id ${dto.clienteId} no encontrado`,
+        );
       }
     }
 
@@ -92,7 +113,9 @@ export class PedidosService {
         where: { id: dto.empleadoId },
       });
       if (!empleado) {
-        throw new NotFoundException(`Empleado con id ${dto.empleadoId} no encontrado`);
+        throw new NotFoundException(
+          `Empleado con id ${dto.empleadoId} no encontrado`,
+        );
       }
     }
 
@@ -118,4 +141,4 @@ export class PedidosService {
       where: { id },
     });
   }
-}                                                                                                                       
+}
