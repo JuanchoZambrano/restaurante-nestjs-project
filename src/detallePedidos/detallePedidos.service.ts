@@ -1,11 +1,16 @@
-import { Injectable } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { PlatosService } from '../platos/platos.service.js';
 
 @Injectable()
 export class DetallePedidosService {
   constructor(
-    private readonly prisma: PrismaService,
-  ) {}
+  private readonly prisma: PrismaService,
+  private readonly platosService: PlatosService,
+) {}
 
   findAll() {
     return this.prisma.detallePedido.findMany();
@@ -17,11 +22,22 @@ export class DetallePedidosService {
     });
   }
 
-  create(data: any) {
-    return this.prisma.detallePedido.create({
-      data,
-    });
+  async create(data: any) {
+  const plato =
+    await this.platosService.findOne(
+      data.platoId,
+    );
+
+  if (!plato) {
+    throw new NotFoundException(
+      'El plato no existe',
+    );
   }
+
+  return this.prisma.detallePedido.create({
+    data,
+  });
+}
 
   update(id: number, data: any) {
     return this.prisma.detallePedido.update({
