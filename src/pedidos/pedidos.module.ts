@@ -1,11 +1,11 @@
 import { Module } from '@nestjs/common';
 import { PedidosService } from './pedidos.service.js';
 import { PedidosController } from './pedidos.controller.js';
-import { ClientesService } from '../clientes/clientes.service.js';
-import { EmpleadosService } from '../empleados/empleados.service.js';
+import { ClientesModule } from '../clientes/clientes.module.js';
+import { EmpleadosModule } from '../empleados/empleados.module.js';
 
 @Module({
-  imports: [ClientesService, EmpleadosService],
+  imports: [ClientesModule, EmpleadosModule],
   controllers: [PedidosController],
   providers: [PedidosService],
 })
