@@ -6,5 +6,6 @@ import { PlatosService } from './platos.service.js';
 @Module({
   controllers: [PlatosController],
   providers: [PlatosService],
+  exports: [PlatosService],
 })
 export class PlatosModule {}
