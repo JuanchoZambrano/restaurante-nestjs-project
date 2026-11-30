@@ -1,14 +1,9 @@
-import {
-  ConflictException,
-  Injectable,
-  UnauthorizedException,
-} from '@nestjs/common';
+import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcryptjs';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { Rol } from '../../generated/prisma/client.js';
-import { RegisterDto } from './dto/register.dto.js';
-import { LoginDto } from './dto/login.dto.js';
+import { RegisterDto } from './dto/register.usuario.dto.js';
+import { LoginDto } from './dto/login.usuario.dto.js';
 
 @Injectable()
 export class AuthService {
@@ -18,73 +13,34 @@ export class AuthService {
   ) {}
 
   async register(dto: RegisterDto) {
-    const existe = await this.prisma.usuario.findUnique({
-      where: { correo: dto.correo },
-    });
+    const passwordHash = await bcrypt.hash(dto.password, 10);
 
-    if (existe) {
-      throw new ConflictException('El correo ya está registrado');
-    }
-
-    const hashedPassword = await bcrypt.hash(dto.password, 10);
-
-    const usuario = await this.prisma.usuario.create({
+    return this.prisma.usuario.create({
       data: {
         nombre: dto.nombre,
         correo: dto.correo,
-        password: hashedPassword,
-        rol: dto.rol ?? Rol.MESERO,
+        password: passwordHash,
+        rol: dto.rol,
+       empleadoId: dto.empleadoId,
       },
-      select: {
-        id: true,
-        nombre: true,
-        correo: true,
-        rol: true,
-        activo: true,
-        createdAt: true,
-      },
+      select: { id: true, nombre: true, correo: true, rol: true },
     });
-
-    return {
-      mensaje: 'Usuario registrado correctamente',
-      usuario,
-    };
   }
 
   async login(dto: LoginDto) {
-    const usuario = await this.prisma.usuario.findUnique({
+    const user = await this.prisma.usuario.findUnique({
       where: { correo: dto.correo },
     });
 
-    if (!usuario || !usuario.activo) {
-      throw new UnauthorizedException('Credenciales inválidas o usuario inactivo');
+    if (!user || !(await bcrypt.compare(dto.password, user.password))) {
+      throw new UnauthorizedException('Credenciales inválidas');
     }
 
-    const passwordValida = await bcrypt.compare(dto.password, usuario.password);
-    if (!passwordValida) {
-      throw new UnauthorizedException('Credenciales inválidas o usuario inactivo');
-    }
+    const token = await this.jwtService.signAsync(
+      { id: user.id, correo: user.correo, rol: user.rol },
+      { secret: process.env.JWT_SECRET, expiresIn: '8h' },
+    );
 
-    const token = await this.firmarToken(usuario.id, usuario.correo, usuario.rol);
-
-    return {
-      usuario: {
-        id: usuario.id,
-        nombre: usuario.nombre,
-        correo: usuario.correo,
-        rol: usuario.rol,
-        activo: usuario.activo,
-        createdAt: usuario.createdAt,
-      },
-      token,
-    };
-  }
-
-  private firmarToken(id: number, correo: string, rol: Rol) {
-    return this.jwtService.signAsync({
-      sub: id,
-      correo,
-      rol,
-    });
+    return { token };
   }
 }

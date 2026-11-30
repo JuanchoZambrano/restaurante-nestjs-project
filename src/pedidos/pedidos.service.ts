@@ -1,54 +1,55 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { CreatePedidoDto } from './dto/create-pedido.dto.js';
-import { UpdatePedidoDto } from './dto/update-pedido.dto.js';
+import { ClientesService } from '../clientes/clientes.service.js';
 
 @Injectable()
 export class PedidosService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly clientesService: ClientesService,
+  ) {}
 
-  async create(dto: CreatePedidoDto) {
-    const [cliente, empleado] = await Promise.all([
-      this.prisma.cliente.findUnique({ where: { id: dto.clienteId } }),
-      this.prisma.empleado.findUnique({ where: { id: dto.empleadoId } }),
-    ]);
-
+  async create(data: {
+    clienteId: number;
+    empleadoId: number;
+    estado?: string;
+    total?: number | string;
+  }) {
+    const cliente = await this.prisma.cliente.findUnique({
+      where: { id: data.clienteId },
+    });
     if (!cliente) {
-      throw new NotFoundException(`Cliente con id ${dto.clienteId} no encontrado`);
+      throw new NotFoundException(`Cliente con id ${data.clienteId} no encontrado`);
     }
+
+    const empleado = await this.prisma.empleado.findUnique({
+      where: { id: data.empleadoId },
+    });
     if (!empleado) {
-      throw new NotFoundException(`Empleado con id ${dto.empleadoId} no encontrado`);
+      throw new NotFoundException(`Empleado con id ${data.empleadoId} no encontrado`);
     }
 
     return this.prisma.pedido.create({
       data: {
-        clienteId: dto.clienteId,
-        empleadoId: dto.empleadoId,
-        ...(dto.estado !== undefined && { estado: dto.estado }),
-        ...(dto.total !== undefined && { total: dto.total }),
+        clienteId: data.clienteId,
+        empleadoId: data.empleadoId,
+        estado: data.estado ?? 'PENDIENTE',
+        total: data.total ?? 0,
       },
       include: {
         cliente: true,
         empleado: true,
-        detalles: {
-          include: {
-            plato: true,
-          },
-        },
+        detalles: true,
       },
     });
   }
 
-  findAll() {
+  async findAll() {
     return this.prisma.pedido.findMany({
       include: {
         cliente: true,
         empleado: true,
-        detalles: {
-          include: {
-            plato: true,
-          },
-        },
+        detalles: true,
       },
       orderBy: { id: 'desc' },
     });
@@ -60,11 +61,7 @@ export class PedidosService {
       include: {
         cliente: true,
         empleado: true,
-        detalles: {
-          include: {
-            plato: true,
-          },
-        },
+        detalles: true,
       },
     });
 
@@ -75,38 +72,22 @@ export class PedidosService {
     return pedido;
   }
 
-  async update(id: number, dto: UpdatePedidoDto) {
+  async update(
+    id: number,
+    data: {
+      estado?: string;
+      total?: number | string;
+    },
+  ) {
     await this.findOne(id);
-
-    if (dto.clienteId !== undefined) {
-      const cliente = await this.prisma.cliente.findUnique({
-        where: { id: dto.clienteId },
-      });
-      if (!cliente) {
-        throw new NotFoundException(`Cliente con id ${dto.clienteId} no encontrado`);
-      }
-    }
-
-    if (dto.empleadoId !== undefined) {
-      const empleado = await this.prisma.empleado.findUnique({
-        where: { id: dto.empleadoId },
-      });
-      if (!empleado) {
-        throw new NotFoundException(`Empleado con id ${dto.empleadoId} no encontrado`);
-      }
-    }
 
     return this.prisma.pedido.update({
       where: { id },
-      data: dto,
+      data,
       include: {
         cliente: true,
         empleado: true,
-        detalles: {
-          include: {
-            plato: true,
-          },
-        },
+        detalles: true,
       },
     });
   }
@@ -118,4 +99,4 @@ export class PedidosService {
       where: { id },
     });
   }
-}                                                                                                                       
+}

@@ -4,6 +4,7 @@ import { EmpleadosService } from './empleados.service.js';
 
 @Module({
   controllers: [EmpleadosController],
-  providers: [EmpleadosService]
+  providers: [EmpleadosService],
+  exports: [EmpleadosService],
 })
 export class EmpleadosModule {}
