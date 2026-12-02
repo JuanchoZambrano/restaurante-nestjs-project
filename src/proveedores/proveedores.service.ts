@@ -1,16 +1,38 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { ProveedorIngredienteService } from '../proveedor-ingrediente/proveedor-ingrediente.service.js';
 import { CreateProveedorDto } from './dto/create-proveedore.dto.js';
 import { UpdateProveedorDto } from './dto/update-proveedore.dto.js';
 
 @Injectable()
 export class ProveedoresService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly proveedorIngredienteService: ProveedorIngredienteService,
+  ) {}
 
-  create(createProveedorDto: CreateProveedorDto) {
+  async create(createProveedorDto: CreateProveedorDto) {
     return this.prisma.proveedor.create({
       data: createProveedorDto,
     });
+  }
+
+  async findOneWithIngredientes(id: number) {
+    const proveedor = await this.prisma.proveedor.findUnique({
+      where: { id },
+    });
+
+    if (!proveedor) {
+      throw new NotFoundException(`Proveedor con id ${id} no encontrado`);
+    }
+
+    const ingredientes =
+      await this.proveedorIngredienteService.findIngredientesByProveedor(id);
+
+    return {
+      ...proveedor,
+      ingredientes,
+    };
   }
 
   findAll() {

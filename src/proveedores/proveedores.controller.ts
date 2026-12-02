@@ -34,10 +34,10 @@ export class ProveedoresController {
     return this.proveedoresService.findAll();
   }
 
-  @Get(':id')
-  findOne(@Param('id', ParseIntPipe) id: number) {
-    return this.proveedoresService.findOne(id);
-  }
+ @Get(':id/ingredientes')
+findOneWithIngredientes(@Param('id', ParseIntPipe) id: number) {
+  return this.proveedoresService.findOneWithIngredientes(id);
+}
 
   @Patch(':id')
   update(

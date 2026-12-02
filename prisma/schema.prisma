@@ -33,6 +33,7 @@ model Empleado {
   telefono String?
   status   String   @default("ACTIVE")
   pedidos  Pedido[]
+  usuario  Usuario?
 
   @@map("empleados")
 }
@@ -140,13 +141,16 @@ enum Rol {
 }
 
 model Usuario {
-  id        Int      @id @default(autoincrement())
-  nombre    String
-  correo    String   @unique
-  password  String
-  rol       Rol      @default(MESERO)
-  activo    Boolean  @default(true)
-  createdAt DateTime @default(now()) @map("created_at")
+  id         Int      @id @default(autoincrement())
+  nombre     String
+  correo     String   @unique
+  password   String
+  rol        Rol      @default(MESERO)
+  activo     Boolean  @default(true)
+  createdAt  DateTime @default(now()) @map("created_at")
+  empleadoId Int      @unique @map("empleado_id")
+
+  empleado   Empleado @relation(fields: [empleadoId], references: [id], onDelete: Cascade)
 
   @@map("usuarios")
 }

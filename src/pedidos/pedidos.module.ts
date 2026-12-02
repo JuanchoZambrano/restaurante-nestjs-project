@@ -1,12 +1,15 @@
 import { Module } from '@nestjs/common';
-import { PedidosService } from './pedidos.service.js';
-import { PedidosController } from './pedidos.controller.js';
+import { PrismaModule } from '../prisma/prisma.module.js';
 import { ClientesModule } from '../clientes/clientes.module.js';
 import { EmpleadosModule } from '../empleados/empleados.module.js';
+import { PedidosController } from './pedidos.controller.js';
+import { PedidosService } from './pedidos.service.js';
+import { StockAlertaInterceptor } from '../common/stock-alerta.interceptor.js';
 
 @Module({
-  imports: [ClientesModule, EmpleadosModule],
+  imports: [PrismaModule, ClientesModule, EmpleadosModule],
   controllers: [PedidosController],
-  providers: [PedidosService],
+  providers: [PedidosService, StockAlertaInterceptor],
+  exports: [PedidosService],
 })
 export class PedidosModule {}

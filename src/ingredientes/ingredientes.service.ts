@@ -1,38 +1,40 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { ProveedorIngredienteService } from '../proveedor-ingrediente/proveedor-ingrediente.service.js';
 
 @Injectable()
 export class IngredientesService {
   constructor(
     private readonly prisma: PrismaService,
+    private readonly proveedorIngredienteService: ProveedorIngredienteService,
   ) {}
 
   findAll() {
-    return this.prisma.ingrediente.findMany();
+    return this.prisma.ingrediente.findMany({
+      orderBy: { id: 'asc' },
+    });
   }
 
-  findOne(id: number) {
-    return this.prisma.ingrediente.findUnique({
+  async findOne(id: number) {
+    const ingrediente = await this.prisma.ingrediente.findUnique({
       where: { id },
     });
+
+    if (!ingrediente) {
+      throw new NotFoundException(`Ingrediente con id ${id} no encontrado`);
+    }
+
+    return ingrediente;
   }
 
-  create(data: any) {
-    return this.prisma.ingrediente.create({
-      data,
-    });
-  }
+  async findOneWithProveedores(id: number) {
+    const ingrediente = await this.findOne(id);
+    const proveedores =
+      await this.proveedorIngredienteService.findProveedoresByIngrediente(id);
 
-  update(id: number, data: any) {
-    return this.prisma.ingrediente.update({
-      where: { id },
-      data,
-    });
-  }
-
-  remove(id: number) {
-    return this.prisma.ingrediente.delete({
-      where: { id },
-    });
+    return {
+      ...ingrediente,
+      proveedores,
+    };
   }
 }

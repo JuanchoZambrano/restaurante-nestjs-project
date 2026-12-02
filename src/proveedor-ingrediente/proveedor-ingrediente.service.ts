@@ -27,10 +27,14 @@ export class ProveedorIngredienteService {
     ]);
 
     if (!proveedor) {
-      throw new NotFoundException(`Proveedor con id ${dto.proveedorId} no encontrado`);
+      throw new NotFoundException(
+        `Proveedor con id ${dto.proveedorId} no encontrado`,
+      );
     }
     if (!ingrediente) {
-      throw new NotFoundException(`Ingrediente con id ${dto.ingredienteId} no encontrado`);
+      throw new NotFoundException(
+        `Ingrediente con id ${dto.ingredienteId} no encontrado`,
+      );
     }
     if (existente) {
       throw new ConflictException(
@@ -75,10 +79,64 @@ export class ProveedorIngredienteService {
     return registro;
   }
 
+  async findIngredientesByProveedor(proveedorId: number) {
+    const relaciones = await this.prisma.proveedorIngrediente.findMany({
+      where: { proveedorId },
+      include: {
+        ingrediente: true,
+      },
+      orderBy: { id: 'asc' },
+    });
+
+    return relaciones.map((rel) => rel.ingrediente);
+  }
+
+  async findProveedoresByIngrediente(ingredienteId: number) {
+    const relaciones = await this.prisma.proveedorIngrediente.findMany({
+      where: { ingredienteId },
+      include: {
+        proveedor: {
+          select: {
+            id: true,
+            nombre: true,
+            contacto: true,
+            telefono: true,
+            direccion: true,
+          },
+        },
+      },
+      orderBy: { id: 'asc' },
+    });
+
+    return relaciones.map((rel) => rel.proveedor);
+  }
+
   async update(id: number, dto: UpdateProveedorIngredienteDto) {
     const actual = await this.findOne(id);
     const proveedorId = dto.proveedorId ?? actual.proveedorId;
     const ingredienteId = dto.ingredienteId ?? actual.ingredienteId;
+
+    if (dto.proveedorId !== undefined) {
+      const proveedor = await this.prisma.proveedor.findUnique({
+        where: { id: dto.proveedorId },
+      });
+      if (!proveedor) {
+        throw new NotFoundException(
+          `Proveedor con id ${dto.proveedorId} no encontrado`,
+        );
+      }
+    }
+
+    if (dto.ingredienteId !== undefined) {
+      const ingrediente = await this.prisma.ingrediente.findUnique({
+        where: { id: dto.ingredienteId },
+      });
+      if (!ingrediente) {
+        throw new NotFoundException(
+          `Ingrediente con id ${dto.ingredienteId} no encontrado`,
+        );
+      }
+    }
 
     const duplicado = await this.prisma.proveedorIngrediente.findUnique({
       where: {
@@ -94,7 +152,11 @@ export class ProveedorIngredienteService {
 
     return this.prisma.proveedorIngrediente.update({
       where: { id },
-      data: dto,
+      data: {
+        ...dto,
+        proveedorId,
+        ingredienteId,
+      },
       include: {
         proveedor: true,
         ingrediente: true,

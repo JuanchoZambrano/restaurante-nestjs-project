@@ -5,6 +5,9 @@ import {
   IsEmail,
   MinLength,
   IsEnum,
+  IsInt,
+  Min,
+  IsOptional,
 } from 'class-validator';
 import { Rol } from '../../../generated/prisma/enums.js';
 import { ApiProperty } from '@nestjs/swagger';
@@ -47,6 +50,13 @@ export class RegisterDto {
   })
   password!: string;
 
+
+
+  @IsInt({ message: 'El empleadoId debe ser un número entero' })
+  @Min(1, { message: 'El empleadoId debe ser mayor a 0' })
+  @IsNotEmpty({ message: 'El empleadoId es obligatorio' })
+  empleadoId!: number;
+}
   @ApiProperty({
     description: 'Rol del usuario',
     example: Rol.MESERO,
