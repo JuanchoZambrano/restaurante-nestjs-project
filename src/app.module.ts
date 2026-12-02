@@ -10,19 +10,13 @@ import { ProveedoresModule } from './proveedores/proveedores.module.js';
 import { ProveedorIngredienteModule } from './proveedor-ingrediente/proveedor-ingrediente.module.js';
 import { PedidosModule } from './pedidos/pedidos.module.js';
 import { AuthModule } from './auth/auth.module.js';
+import { PlatosModule } from './platos/platos.module.js';
+import { IngredientesModule } from './ingredientes/ingredientes.module.js';
+import { DetallePedidosModule } from './detallePedidos/detallePedidos.module.js';
+import { PlatoIngredientesModule } from './platoIngredientes/platoIngredientes.module.js';
 
 @Module({
-  imports: [
-    PrismaModule,
-    ClientesModule,
-    EmpleadosModule,
-    CategoriasModule,
-    IngredientesModule,
-    ProveedoresModule,
-    ProveedorIngredienteModule,
-    PedidosModule,
-    AuthModule,
-  ],
+  imports: [AuthModule,PrismaModule, ClientesModule, EmpleadosModule, CategoriasModule, ProveedoresModule, ProveedorIngredienteModule, PedidosModule, PlatosModule, IngredientesModule, DetallePedidosModule, PlatoIngredientesModule],
   controllers: [AppController],
   providers: [AppService],
 })
