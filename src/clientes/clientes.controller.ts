@@ -15,8 +15,10 @@ import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js'
 import { RolesGuard } from '../auth/guards/roles.guard.js'
 import { Roles } from '../auth/decorators/roles.decorator.js'
 import { ApiBearerAuth, ApiOperation, ApiResponse } from '@nestjs/swagger';
+import { ApiTags } from '@nestjs/swagger';
 
 @ApiBearerAuth('bearer')
+@ApiTags('Clientes')
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles('GERENTE', 'MESERO')
 @Controller('clientes')
