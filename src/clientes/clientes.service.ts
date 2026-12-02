@@ -86,7 +86,7 @@ export class ClientesService {
         error.code === 'P2025'
       ) {
         throw new NotFoundException(
-          `No existe una categoría con el ID: ${idNumber}`,
+          `No existe un cliente con el ID: ${idNumber}`,
         );
       }
       throw error;

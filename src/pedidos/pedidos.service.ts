@@ -2,6 +2,12 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { ClientesService } from '../clientes/clientes.service.js';
 
+export interface DetallePedidoInput {
+  platoId: number;
+  cantidad: number;
+  precioUnitario?: number | string;
+}
+
 @Injectable()
 export class PedidosService {
   constructor(
@@ -14,6 +20,7 @@ export class PedidosService {
     empleadoId: number;
     estado?: string;
     total?: number | string;
+    detalles?: DetallePedidoInput[];
   }) {
     const cliente = await this.prisma.cliente.findUnique({
       where: { id: data.clienteId },
@@ -29,17 +36,58 @@ export class PedidosService {
       throw new NotFoundException(`Empleado con id ${data.empleadoId} no encontrado`);
     }
 
+    let detallesCreate:
+      | Array<{ platoId: number; cantidad: number; precioUnitario: number }>
+      | undefined;
+    let totalCalculado = data.total !== undefined ? Number(data.total) : 0;
+
+    if (data.detalles && data.detalles.length > 0) {
+      detallesCreate = [];
+      let suma = 0;
+
+      for (const item of data.detalles) {
+        const plato = await this.prisma.plato.findUnique({
+          where: { id: item.platoId },
+        });
+        if (!plato) {
+          throw new NotFoundException(`Plato con id ${item.platoId} no encontrado`);
+        }
+
+        const precioUnit =
+          item.precioUnitario !== undefined
+            ? Number(item.precioUnitario)
+            : Number(plato.precio ?? 0);
+
+        suma += precioUnit * item.cantidad;
+
+        detallesCreate.push({
+          platoId: item.platoId,
+          cantidad: item.cantidad,
+          precioUnitario: precioUnit,
+        });
+      }
+
+      if (data.total === undefined) {
+        totalCalculado = suma;
+      }
+    }
+
     return this.prisma.pedido.create({
       data: {
         clienteId: data.clienteId,
         empleadoId: data.empleadoId,
         estado: data.estado ?? 'PENDIENTE',
-        total: data.total ?? 0,
+        total: totalCalculado,
+        ...(detallesCreate ? { detalles: { create: detallesCreate } } : {}),
       },
       include: {
         cliente: true,
         empleado: true,
-        detalles: true,
+        detalles: {
+          include: {
+            plato: true,
+          },
+        },
       },
     });
   }
@@ -49,7 +97,11 @@ export class PedidosService {
       include: {
         cliente: true,
         empleado: true,
-        detalles: true,
+        detalles: {
+          include: {
+            plato: true,
+          },
+        },
       },
       orderBy: { id: 'desc' },
     });
@@ -61,7 +113,11 @@ export class PedidosService {
       include: {
         cliente: true,
         empleado: true,
-        detalles: true,
+        detalles: {
+          include: {
+            plato: true,
+          },
+        },
       },
     });
 
@@ -87,7 +143,11 @@ export class PedidosService {
       include: {
         cliente: true,
         empleado: true,
-        detalles: true,
+        detalles: {
+          include: {
+            plato: true,
+          },
+        },
       },
     });
   }
