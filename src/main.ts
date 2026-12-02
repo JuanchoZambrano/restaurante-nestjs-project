@@ -1,18 +1,17 @@
 import 'dotenv/config';
 import { NestFactory } from '@nestjs/core';
-
 import { AppModule } from './app.module.js';
-
-import { PrismaExceptionFilter }
-from './prisma/prisma-exception.filter.js';
-
-import { ValidationPipe }
-from '@nestjs/common';
-
+import { PrismaExceptionFilter } from './prisma/prisma-exception.filter.js';
+import { ValidationPipe } from '@nestjs/common';
+import { LoggingInterceptor } from './common/logging.interceptor.js';
+import { TransformInterceptor } from './common/transform.interceptor.js'
+import { PrismaExceptionFilter } from './prisma/prisma-exception.filter.js';
+import { ValidationPipe } from '@nestjs/common';
 import {
   SwaggerModule,
   DocumentBuilder,
 } from '@nestjs/swagger';
+
 
 async function bootstrap() {
   const app =
@@ -38,6 +37,10 @@ async function bootstrap() {
     app,
     document,
   );
+
+  app.useGlobalFilters(new PrismaExceptionFilter());
+  app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
+  app.useGlobalInterceptors(new LoggingInterceptor(), new TransformInterceptor());
 
   app.useGlobalFilters(
     new PrismaExceptionFilter(),
