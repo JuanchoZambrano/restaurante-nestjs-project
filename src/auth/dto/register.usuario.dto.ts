@@ -50,6 +50,10 @@ export class RegisterDto {
   })
   password!: string;
 
+  @ApiProperty({
+    description: 'Id del empleado',
+    example: 1,
+  })
   @IsInt({ message: 'El ID debe ser un número entero' })
   @Min(1, { message: 'El ID debe ser mayor a 0' })
   @IsNotEmpty({ message: 'El ID es obligatorio' })

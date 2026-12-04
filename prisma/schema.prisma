@@ -148,9 +148,9 @@ model Usuario {
   rol        Rol      @default(MESERO)
   activo     Boolean  @default(true)
   createdAt  DateTime @default(now()) @map("created_at")
-  empleadoId Int      @unique @map("empleado_id")
+  empleadoId Int?     @unique @map("empleado_id")
 
-  empleado   Empleado @relation(fields: [empleadoId], references: [id], onDelete: Cascade)
+  empleado   Empleado? @relation(fields: [empleadoId], references: [id], onDelete: Cascade)
 
   @@map("usuarios")
 }
