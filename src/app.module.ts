@@ -11,12 +11,36 @@ import { ProveedorIngredienteModule } from './proveedor-ingrediente/proveedor-in
 import { PedidosModule } from './pedidos/pedidos.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { PlatosModule } from './platos/platos.module.js';
-import { IngredientesModule } from './ingredientes/ingredientes.module.js';
 import { DetallePedidosModule } from './detallePedidos/detallePedidos.module.js';
 import { PlatoIngredientesModule } from './platoIngredientes/platoIngredientes.module.js';
+import { ConfigModule } from '@nestjs/config';
+import { envValidationSchema } from './config/env.validation.js';
 
 @Module({
-  imports: [AuthModule,PrismaModule, ClientesModule, EmpleadosModule, CategoriasModule, ProveedoresModule, ProveedorIngredienteModule, PedidosModule, PlatosModule, IngredientesModule, DetallePedidosModule, PlatoIngredientesModule],
+  imports: [
+    ConfigModule.forRoot({
+      isGlobal: true,
+      validationSchema: envValidationSchema,
+      validationOptions: {
+        libraryOptions: {
+          allowUnknown: true,
+          abortEarly: false,
+        },
+      },
+    }),
+    AuthModule,
+    PrismaModule,
+    ClientesModule,
+    EmpleadosModule,
+    CategoriasModule,
+    ProveedoresModule,
+    ProveedorIngredienteModule,
+    PedidosModule,
+    PlatosModule,
+    IngredientesModule,
+    DetallePedidosModule,
+    PlatoIngredientesModule,
+  ],
   controllers: [AppController],
   providers: [AppService],
 })
