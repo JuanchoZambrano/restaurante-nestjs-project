@@ -1,3 +1,5 @@
+//
+
 import {
   CanActivate,
   ExecutionContext,
@@ -17,6 +19,7 @@ export class RolesGuard implements CanActivate {
       context.getClass(),
     ]);
 
+    //deja pasar la peticion sin restringir por el rol, si es que el punto no lo pide
     if (!requiredRoles) return true;
 
     const { user } = context.switchToHttp().getRequest();

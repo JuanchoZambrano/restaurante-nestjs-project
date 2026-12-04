@@ -10,6 +10,7 @@ import { ProveedoresModule } from './proveedores/proveedores.module.js';
 import { ProveedorIngredienteModule } from './proveedor-ingrediente/proveedor-ingrediente.module.js';
 import { PedidosModule } from './pedidos/pedidos.module.js';
 import { AuthModule } from './auth/auth.module.js';
+import { PlatosModule } from './platos/platos.module.js';
 
 @Module({
   imports: [
@@ -21,6 +22,7 @@ import { AuthModule } from './auth/auth.module.js';
     ProveedoresModule,
     ProveedorIngredienteModule,
     PedidosModule,
+    PlatosModule,
     AuthModule,
   ],
   controllers: [AppController],

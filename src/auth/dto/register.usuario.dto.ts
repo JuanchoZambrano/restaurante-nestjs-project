@@ -11,6 +11,7 @@ import {
 } from 'class-validator';
 import { Rol } from '../../../generated/prisma/enums.js';
 
+//valida que el body al registrar un usuario tenga los campos y cumplan con los requisitos.
 export class RegisterDto {
   @IsString()
   @IsNotEmpty({ message: 'El nombre es obligatorio' })
@@ -41,6 +42,7 @@ export class RegisterDto {
   @IsEnum(Rol, { message: 'El rol debe ser MESERO o GERENTE' })
   rol?: Rol;
 
+  //valida que el empleado ID no este vacio y tenga un minimo y sea un entero
   @IsInt({ message: 'El empleadoId debe ser un número entero' })
   @Min(1, { message: 'El empleadoId debe ser mayor a 0' })
   @IsNotEmpty({ message: 'El empleadoId es obligatorio' })

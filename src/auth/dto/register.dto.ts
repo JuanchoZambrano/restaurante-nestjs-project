@@ -8,6 +8,7 @@ import {
 } from 'class-validator';
 import { Rol } from '../../../generated/prisma/client.js';
 
+//valida que el body al registrar un usuario tenga los campos y cumplan con los requisitos.
 export class RegisterDto {
   @IsString()
   @IsNotEmpty()
