@@ -6,9 +6,13 @@ import { TransformInterceptor } from './common/transform.interceptor.js';
 import { PrismaExceptionFilter } from './prisma/prisma-exception.filter.js';
 import { ValidationPipe } from '@nestjs/common';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
+import { ConfigService } from '@nestjs/config';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
+
+  const configService = app.get(ConfigService);
+  const port = configService.getOrThrow<number>('PORT');
 
   const config = new DocumentBuilder()
     .setTitle('API Restaurante')
@@ -29,7 +33,6 @@ async function bootstrap() {
   );
 
   app.useGlobalFilters(new PrismaExceptionFilter());
-
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,
@@ -37,7 +40,8 @@ async function bootstrap() {
     }),
   );
 
-  await app.listen(process.env.PORT ?? 3000);
+  await app.listen(port);
+  console.log(`API corriendo en http://localhost:${port}`);
 }
 
 await bootstrap();

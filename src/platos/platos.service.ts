@@ -3,9 +3,7 @@ import { PrismaService } from '../prisma/prisma.service.js';
 
 @Injectable()
 export class PlatosService {
-  constructor(
-    private readonly prisma: PrismaService,
-  ) {}
+  constructor(private readonly prisma: PrismaService) {}
 
   findAll() {
     return this.prisma.plato.findMany();
@@ -20,6 +18,7 @@ export class PlatosService {
   create(data: any) {
     return this.prisma.plato.create({
       data,
+      include: { categoria: { select: { nombre: true } } },
     });
   }
 
