@@ -13,11 +13,15 @@ import {
 import { PedidosService } from './pedidos.service.js';
 import { CreatePedidoDto } from './dto/create-pedido.dto.js';
 import { UpdatePedidoDto } from './dto/update-pedido.dto.js';
-import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
-import { RolesGuard } from '../auth/guards/roles.guard.js';
-import { Roles } from '../auth/decorators/roles.decorator.js';
-import { StockAlertaInterceptor } from '../common/stock-alerta.interceptor.js';
 
+import { StockAlertaInterceptor } from '../common/stock-alerta.interceptor.js';
+import { UseGuards } from '@nestjs/common'
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js'
+import { RolesGuard } from '../auth/guards/roles.guard.js'
+import { Roles } from '../auth/decorators/roles.decorator.js'
+import { ApiTags } from '@nestjs/swagger';
+
+@ApiTags('Pedidos')
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles('GERENTE', 'MESERO')
 @Controller('pedidos')

@@ -9,8 +9,10 @@ import { IngredientesModule } from './ingredientes/ingredientes.module.js';
 import { ProveedoresModule } from './proveedores/proveedores.module.js';
 import { ProveedorIngredienteModule } from './proveedor-ingrediente/proveedor-ingrediente.module.js';
 import { PedidosModule } from './pedidos/pedidos.module.js';
-import { AuthModule } from './auth/auth.module.js';
 import { PlatosModule } from './platos/platos.module.js';
+import { DetallePedidosModule } from './detallePedidos/detallePedidos.module.js';
+import { PlatoIngredientesModule } from './platoIngredientes/platoIngredientes.module.js';
+import { AuthModule } from './auth/auth.module.js';
 
 @Module({
   imports: [
@@ -23,6 +25,8 @@ import { PlatosModule } from './platos/platos.module.js';
     ProveedorIngredienteModule,
     PedidosModule,
     PlatosModule,
+    DetallePedidosModule,
+    PlatoIngredientesModule,
     AuthModule,
   ],
   controllers: [AppController],

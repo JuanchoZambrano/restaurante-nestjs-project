@@ -10,9 +10,14 @@ import {
   IsOptional,
 } from 'class-validator';
 import { Rol } from '../../../generated/prisma/enums.js';
+import { ApiProperty } from '@nestjs/swagger';
 
 //valida que el body al registrar un usuario tenga los campos y cumplan con los requisitos.
 export class RegisterDto {
+  @ApiProperty({
+    description: 'Nombre del usuario',
+    example: 'Juan Perez',
+  })
   @IsString()
   @IsNotEmpty({ message: 'El nombre es obligatorio' })
   @MinLength(3, { message: 'El nombre debe tener mínimo 3 caracteres' })
@@ -21,6 +26,10 @@ export class RegisterDto {
   })
   nombre!: string;
 
+  @ApiProperty({
+    description: 'Correo electrónico del usuario',
+    example: 'juan.perez@example.com',
+  })
   @IsEmail({}, { message: 'El correo no tiene un formato válido' })
   @IsNotEmpty({ message: 'El correo es obligatorio' })
   @MaxLength(120, {
@@ -28,6 +37,10 @@ export class RegisterDto {
   })
   correo!: string;
 
+  @ApiProperty({
+    description: 'Contraseña del usuario',
+    example: 'password123',
+  })
   @IsString()
   @IsNotEmpty({ message: 'La contraseña es obligatoria' })
   @MinLength(8, {
@@ -38,13 +51,20 @@ export class RegisterDto {
   })
   password!: string;
 
-  @IsOptional()
-  @IsEnum(Rol, { message: 'El rol debe ser MESERO o GERENTE' })
-  rol?: Rol;
+
 
   //valida que el empleado ID no este vacio y tenga un minimo y sea un entero
   @IsInt({ message: 'El empleadoId debe ser un número entero' })
   @Min(1, { message: 'El empleadoId debe ser mayor a 0' })
   @IsNotEmpty({ message: 'El empleadoId es obligatorio' })
   empleadoId!: number;
+}
+  @ApiProperty({
+    description: 'Rol del usuario',
+    example: Rol.MESERO,
+    enum: Rol,
+  })
+  @IsNotEmpty({ message: 'El rol es obligatorio' })
+  @IsEnum(Rol)
+  rol: Rol;
 }

@@ -18,7 +18,9 @@ import { UseGuards } from '@nestjs/common'
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js'
 import { RolesGuard } from '../auth/guards/roles.guard.js'
 import { Roles } from '../auth/decorators/roles.decorator.js'
+import { ApiTags } from '@nestjs/swagger';
 
+@ApiTags('Detalle de Pedidos')
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles('GERENTE', 'MESERO')
 @Controller('detalle-pedidos')
