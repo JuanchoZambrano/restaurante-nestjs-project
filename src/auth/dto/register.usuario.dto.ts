@@ -7,11 +7,11 @@ import {
   IsEnum,
   IsInt,
   Min,
-  IsOptional,
 } from 'class-validator';
 import { Rol } from '../../../generated/prisma/enums.js';
 import { ApiProperty } from '@nestjs/swagger';
 
+// Valida que el body al registrar un usuario tenga los campos y cumplan con los requisitos.
 export class RegisterDto {
   @ApiProperty({
     description: 'Nombre del usuario',
@@ -51,12 +51,12 @@ export class RegisterDto {
   password!: string;
 
   @ApiProperty({
-    description: 'Id del empleado',
+    description: 'ID del empleado asociado',
     example: 1,
   })
-  @IsInt({ message: 'El ID debe ser un número entero' })
-  @Min(1, { message: 'El ID debe ser mayor a 0' })
-  @IsNotEmpty({ message: 'El ID es obligatorio' })
+  @IsInt({ message: 'El empleadoId debe ser un número entero' })
+  @Min(1, { message: 'El empleadoId debe ser mayor a 0' })
+  @IsNotEmpty({ message: 'El empleadoId es obligatorio' })
   empleadoId!: number;
 
   @ApiProperty({
@@ -66,5 +66,5 @@ export class RegisterDto {
   })
   @IsNotEmpty({ message: 'El rol es obligatorio' })
   @IsEnum(Rol)
-  rol: Rol;
+  rol!: Rol;
 }

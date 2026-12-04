@@ -1,6 +1,8 @@
+//
 import { ApiProperty } from '@nestjs/swagger';
 import { IsString, IsNotEmpty, MaxLength, IsEmail } from 'class-validator';
 
+//exporta la clase y valida asi el largo del correo
 export class LoginDto {
   @ApiProperty({
     description: 'Correo electrónico del usuario',
@@ -12,6 +14,7 @@ export class LoginDto {
   })
   correo!: string;
 
+  //valida que la contraseña no este vacia y no supere el tope de caracteres
   @ApiProperty({
     description: 'Contraseña del usuario',
     example: 'miContraseñaSegura123',

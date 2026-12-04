@@ -1,3 +1,4 @@
+//el guard se encarga de proteger las rutas verificando que lo que se solicite lleve el token JWT y luego usa la ruta
 import { CanActivate, ExecutionContext, Injectable, UnauthorizedException } from '@nestjs/common'
 import jwt from 'jsonwebtoken'
 import { ConfigService } from '@nestjs/config'

@@ -1,3 +1,4 @@
+//  se realiza prueba antes de que se caiga el servidor y se pueda ejecutar la prueba
 import { Test, TestingModule } from '@nestjs/testing';
 import { AuthService } from './auth.service.js';
 

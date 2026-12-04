@@ -5,6 +5,7 @@ import { AuthService } from './auth.service.js';
 describe('AuthController', () => {
   let controller: AuthController;
 
+  //aqui se ejecuta el modulo de prueba antes de cada Testing 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       controllers: [AuthController],
