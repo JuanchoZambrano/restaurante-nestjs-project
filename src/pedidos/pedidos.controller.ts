@@ -17,8 +17,9 @@ import { StockAlertaInterceptor } from '../common/stock-alerta.interceptor.js';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js'
 import { RolesGuard } from '../auth/guards/roles.guard.js'
 import { Roles } from '../auth/decorators/roles.decorator.js'
-import { ApiTags } from '@nestjs/swagger';
+import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
 
+@ApiBearerAuth('bearer')
 @ApiTags('Pedidos')
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles('GERENTE', 'MESERO')

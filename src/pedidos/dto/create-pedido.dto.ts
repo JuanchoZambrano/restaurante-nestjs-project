@@ -8,6 +8,7 @@ import {
   Min,
   ValidateNested,
 } from 'class-validator';
+import { ApiProperty } from '@nestjs/swagger';
 
 export class DetallePedidoItemDto {
   @IsInt()
@@ -25,10 +26,18 @@ export class DetallePedidoItemDto {
 }
 
 export class CreatePedidoDto {
+  @ApiProperty({
+    description: 'Id del cliente',
+    example: 1,
+  })
   @IsInt()
   @Min(1)
   clienteId: number;
 
+  @ApiProperty({
+    description: 'Id del empleado',
+    example: 1,
+  })
   @IsInt()
   @Min(1)
   empleadoId: number;
